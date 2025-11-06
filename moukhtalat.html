@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الثقافة الإسلامية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #1e3a8a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .stage-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #000;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stage-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stage-btn.completed {
+            background-color: #ffffff;
+            color: #000;
+        }
+        
+        .stage-btn.locked {
+            background-color: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        /* صفحة الأسئلة */
+        .quiz-page {
+            display: none;
+            background-color: #000;
+            color: white;
+            height: 100vh;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: #1a1a1a;
+            border-bottom: 2px solid #333;
+        }
+        
+        .exit-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid #1e40af;
+        }
+        
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .timer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid #ef4444;
+        }
+        
+        .lives {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .heart {
+            font-size: 2rem;
+            color: #ef4444;
+        }
+        
+        .heart.lost {
+            color: #6b7280;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .question-box {
+            background-color: #3b82f6;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .question {
+            font-size: 2rem;
+            line-height: 1.6;
+            font-weight: bold;
+        }
+        
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .answer-btn {
+            background-color: #000;
+            color: white;
+            border: 3px solid #ffffff;
+            border-radius: 15px;
+            padding: 25px 20px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .answer-btn:hover {
+            background-color: #1a1a1a;
+            transform: translateY(-2px);
+        }
+        
+        .answer-btn.correct {
+            background-color: #10b981;
+            border-color: #10b981;
+            animation: glow 0.5s ease;
+        }
+        
+        .answer-btn.wrong {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            animation: glow 0.5s ease;
+        }
+        
+        @keyframes glow {
+            0% { box-shadow: 0 0 10px currentColor; }
+            50% { box-shadow: 0 0 25px currentColor; }
+            100% { box-shadow: 0 0 10px currentColor; }
+        }
+        
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #1f2937;
+            padding: 3rem;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 3px solid #ffffff;
+        }
+        
+        .modal-title {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            color: #3b82f6;
+        }
+        
+        .modal-message {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .modal-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: 2px solid #1e40af;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- الصفحة الرئيسية -->
+    <div class="container" id="main-page">
+        <h1>الثقافة الإسلامية</h1>
+        
+        <div class="stages-grid" id="stages-container">
+            <!-- سيتم إنشاء الأزرار ديناميكياً -->
+        </div>
+    </div>
+    
+    <!-- صفحة الأسئلة -->
+    <div class="quiz-page" id="quiz-page">
+        <div class="quiz-header">
+            <button class="exit-btn" id="exit-btn">خروج</button>
+            <div class="timer-container">
+                <div class="lives" id="lives-container">
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                    <span class="heart">♥</span>
+                </div>
+                <div class="timer" id="timer">15</div>
+            </div>
+        </div>
+        
+        <div class="quiz-content">
+            <div class="question-box">
+                <div class="question" id="question-text">السؤال يظهر هنا</div>
+            </div>
+            
+            <div class="answers-grid" id="answers-container">
+                <!-- سيتم إنشاء خيارات الإجابة ديناميكياً -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة النتيجة -->
+    <div class="result-modal" id="result-modal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modal-title">مبروك!</h2>
+            <p class="modal-message" id="modal-message">لقد أكملت المرحلة بنجاح</p>
+            <button class="modal-btn" id="modal-btn">موافق</button>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المراحل والأسئلة الإسلامية العامة (35 مرحلة)
+        const stagesData = [
+            // المرحلة 1 - أساسيات الإسلام
+            {
+                id: 1,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "كم عدد أركان الإسلام؟",
+                        answers: ["4", "5", "6", "7"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هو أول أركان الإسلام؟",
+                        answers: ["الصلاة", "الشهادتان", "الصيام", "الزكاة"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هو ثاني أركان الإسلام؟",
+                        answers: ["الصلاة", "الشهادتان", "الصيام", "الزكاة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هو خامس أركان الإسلام؟",
+                        answers: ["الحج", "الصوم", "الزكاة", "الصلاة"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عدد أركان الإيمان؟",
+                        answers: ["5", "6", "7", "8"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هو أول أركان الإيمان؟",
+                        answers: ["الإيمان بالله", "الإيمان بالملائكة", "الإيمان بالكتب", "الإيمان بالرسل"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هو آخر أركان الإيمان؟",
+                        answers: ["الإيمان باليوم الآخر", "الإيمان بالقدر", "الإيمان بالرسل", "الإيمان بالكتب"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما الفرق بين الإسلام والإيمان؟",
+                        answers: ["الإسلام قول وعمل", "الإيمان اعتقاد وقول وعمل", "لا فرق", "كلاهما نفس المعنى"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 2 - القرآن الكريم
+            {
+                id: 2,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "كم عدد سور القرآن الكريم؟",
+                        answers: ["110", "114", "120", "124"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أطول سورة في القرآن؟",
+                        answers: ["البقرة", "النساء", "آل عمران", "المائدة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أقصر سورة في القرآن؟",
+                        answers: ["العصر", "الكوثر", "النصر", "الإخلاص"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما السورة التي تسمى قلب القرآن؟",
+                        answers: ["البقرة", "يس", "الرحمن", "الفاتحة"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم عدد أجزاء القرآن؟",
+                        answers: ["20", "30", "40", "60"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول سورة في المصحف؟",
+                        answers: ["الفاتحة", "البقرة", "العلق", "المدثر"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما آخر سورة في المصحف؟",
+                        answers: ["البقرة", "الناس", "الفلق", "الإخلاص"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما السورة التي لا تبدأ بالبسملة؟",
+                        answers: ["التوبة", "الأنفال", "النمل", "الفجر"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 3 - الأنبياء والرسل
+            {
+                id: 3,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "من أول الأنبياء؟",
+                        answers: ["آدم عليه السلام", "نوح عليه السلام", "إبراهيم عليه السلام", "موسى عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من خاتم الأنبياء؟",
+                        answers: ["عيسى عليه السلام", "موسى عليه السلام", "محمد صلى الله عليه وسلم", "إبراهيم عليه السلام"],
+                        correct: 2
+                    },
+                    {
+                        question: "من النبي الذي بنى الكعبة؟",
+                        answers: ["إبراهيم و إسماعيل", "آدم عليه السلام", "نوح عليه السلام", "موسى عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي سمي خليل الله؟",
+                        answers: ["موسى عليه السلام", "إبراهيم عليه السلام", "محمد صلى الله عليه وسلم", "عيسى عليه السلام"],
+                        correct: 1
+                    },
+                    {
+                        question: "من النبي الذي لقب بكليم الله؟",
+                        answers: ["عيسى عليه السلام", "موسى عليه السلام", "إبراهيم عليه السلام", "داوود عليه السلام"],
+                        correct: 1
+                    },
+                    {
+                        question: "من النبي الذي سخر له الله الريح؟",
+                        answers: ["سليمان عليه السلام", "داوود عليه السلام", "يوسف عليه السلام", "أيوب عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي ألقى في النار؟",
+                        answers: ["إبراهيم عليه السلام", "موسى عليه السلام", "يوسف عليه السلام", "يونس عليه السلام"],
+                        correct: 0
+                    },
+                    {
+                        question: "من النبي الذي لبث في بطن الحوت؟",
+                        answers: ["يوسف عليه السلام", "يونس عليه السلام", "أيوب عليه السلام", "إدريس عليه السلام"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 4 - الصحابة الكرام
+            {
+                id: 4,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "من أول الخلفاء الراشدين؟",
+                        answers: ["عمر بن الخطاب", "عثمان بن عفان", "أبو بكر الصديق", "علي بن أبي طالب"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو حواري الرسول؟",
+                        answers: ["الزبير بن العوام", "سعد بن أبي وقاص", "علي بن أبي طالب", "أبو بكر الصديق"],
+                        correct: 0
+                    },
+                    {
+                        question: "من هو أسد الله؟",
+                        answers: ["عمر بن الخطاب", "خالد بن الوليد", "حمزة بن عبد المطلب", "علي بن أبي طالب"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو أول من آمن من الرجال؟",
+                        answers: ["علي بن أبي طالب", "زيد بن حارثة", "عثمان بن عفان", "أبو بكر الصديق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هو أول من آمن من النساء؟",
+                        answers: ["عائشة بنت أبي بكر", "فاطمة بنت محمد", "أم سلمة", "خديجة بنت خويلد"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هو أول من آمن من الصبيان؟",
+                        answers: ["الزبير بن العوام", "عبد الله بن مسعود", "علي بن أبي طالب", "سعد بن أبي وقاص"],
+                        correct: 2
+                    },
+                    {
+                        question: "من هو مؤذن الرسول؟",
+                        answers: ["بلال بن رباح", "عبد الله بن أم مكتوم", "أبو محذورة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هو كاتب الوحي؟",
+                        answers: ["زيد بن ثابت", "معاوية بن أبي سفيان", "علي بن أبي طالب", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 5 - السيرة النبوية
+            {
+                id: 5,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "في أي عام ولد النبي محمد؟",
+                        answers: ["عام الفيل", "عام الجوع", "عام الفتح", "عام الحزن"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم كان عمر النبي عندما نزل عليه الوحي؟",
+                        answers: ["35 سنة", "45 سنة", "50 سنة", "40 سنة"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أول آية نزلت من القرآن؟",
+                        answers: ["يا أيها المدثر", "الم", "الحمد لله رب العالمين", "اقرأ باسم ربك الذي خلق"],
+                        correct: 3
+                    },
+                    {
+                        question: "إلى أي مدينة هاجر النبي؟",
+                        answers: ["الطائف", "اليمن", "المدينة المنورة", "دمشق"],
+                        correct: 2
+                    },
+                    {
+                        question: "من رافق النبي في الهجرة؟",
+                        answers: ["علي بن أبي طالب", "عثمان بن عفان", "أبو بكر الصديق", "عمر بن الخطاب"],
+                        correct: 2
+                    },
+                    {
+                        question: "في أي عام توفي النبي؟",
+                        answers: ["10 هـ", "11 هـ", "12 هـ", "13 هـ"],
+                        correct: 1
+                    },
+                    {
+                        question: "كم كان عمر النبي عند وفاته؟",
+                        answers: ["60 سنة", "61 سنة", "62 سنة", "63 سنة"],
+                        correct: 3
+                    },
+                    {
+                        question: "أين توفي النبي؟",
+                        answers: ["في المسجد", "في بيت عائشة", "في بيت حفصة", "في بيت زينب"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 6 - الصلاة
+            {
+                id: 6,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "كم عدد الصلوات المفروضة؟",
+                        answers: ["3", "4", "5", "6"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أول ما يحاسب عليه العبد؟",
+                        answers: ["الصلاة", "الصيام", "الزكاة", "الحج"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم عدد ركعات صلاة الظهر؟",
+                        answers: ["2", "3", "4", "5"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم عدد ركعات صلاة المغرب؟",
+                        answers: ["2", "3", "4", "5"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي شروط صحة الصلاة؟",
+                        answers: ["الطهارة", "ستر العورة", "استقبال القبلة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم صلاة الجماعة للرجال؟",
+                        answers: ["فرض عين", "فرض كفاية", "سنة مؤكدة", "مستحبة"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي أركان الصلاة؟",
+                        answers: ["القيام", "الركوع", "السجود", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم تأخير الصلاة عن وقتها؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 7 - الصيام
+            {
+                id: 7,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم صيام رمضان؟",
+                        answers: ["فرض", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "من يجب عليه الصيام؟",
+                        answers: ["المسلم", "البالغ", "العاقل", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي مبطلات الصيام؟",
+                        answers: ["الأكل", "الشرب", "الجماع", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما كفارة من أفطر عمداً في رمضان؟",
+                        answers: ["قضاء اليوم", "كفارة", "القضاء والكفارة", "الصدقة"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم صيام يوم عرفة؟",
+                        answers: ["واجب", "سنة", "مكروه", "حرام"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم صيام يوم عاشوراء؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "من يرخص لهم في الفطر في رمضان؟",
+                        answers: ["المريض", "المسافر", "الحائض", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم السحور في رمضان؟",
+                        answers: ["واجب", "سنة", "مكروه", "حرام"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 8 - الزكاة
+            {
+                id: 8,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم الزكاة؟",
+                        answers: ["فرض", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي شروط وجوب الزكاة؟",
+                        answers: ["الملك التام", "بلوغ النصاب", "الحول", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما نسبة زكاة الذهب والفضة؟",
+                        answers: ["1%", "2.5%", "5%", "10%"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما نصاب زكاة الذهب؟",
+                        answers: ["85 جرام", "80 جرام", "75 جرام", "70 جرام"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي مصارف الزكاة؟",
+                        answers: ["الفقراء", "المساكين", "العاملين عليها", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم منع الزكاة؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم زكاة الفطر؟",
+                        answers: ["واجبة", "سنة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "متى تخرج زكاة الفطر؟",
+                        answers: ["قبل صلاة العيد", "خلال شهر رمضان", "بعد العيد", "أي وقت"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 9 - الحج
+            {
+                id: 9,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم الحج؟",
+                        answers: ["فرض عين", "فرض كفاية", "سنة", "مستحب"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مرة يجب الحج في العمر؟",
+                        answers: ["مرة واحدة", "مرتين", "ثلاث مرات", "كل سنة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي شروط وجوب الحج؟",
+                        answers: ["الإسلام", "البلوغ", "الاستطاعة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي أركان الحج؟",
+                        answers: ["الإحرام", "الوقوف بعرفة", "طواف الإفاضة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي واجبات الحج؟",
+                        answers: ["الإحرام من الميقات", "المبيت بمزدلفة", "رمي الجمرات", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي أنواع النسك؟",
+                        answers: ["التمتع", "القران", "الإفراد", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم العمرة؟",
+                        answers: ["واجبة", "سنة", "مستحبة", "مباحة"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي محظورات الإحرام؟",
+                        answers: ["قص الشعر", "تقليم الأظافر", "لبس المخيط", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 10 - الأخلاق الإسلامية
+            {
+                id: 10,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما أفضل الأخلاق؟",
+                        answers: ["الصدق", "الأمانة", "الصبر", "حسن الخلق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أقربكم مني مجلساً يوم القيامة؟",
+                        answers: ["أحسنكم خلقاً", "أكثركم صلاة", "أكثركم صياماً", "أكثركم صدقة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما علامة كمال الإيمان؟",
+                        answers: ["كثرة الصلاة", "حسن الخلق", "كثرة الصدقة", "حفظ القرآن"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما خير ما أعطي الإنسان؟",
+                        answers: ["المال", "الجاه", "حسن الخلق", "العلم"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما سبب محبة الله للعبد؟",
+                        answers: ["كثرة العبادة", "حسن الخلق", "كثرة الذكر", "جميع ما سبق"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أثقل شيء في الميزان؟",
+                        answers: ["الصلاة", "الصدقة", "حسن الخلق", "الصيام"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما خلق الأنبياء؟",
+                        answers: ["الصدق", "الأمانة", "الصبر", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما أساس مكارم الأخلاق؟",
+                        answers: ["الصدق", "الأمانة", "التقوى", "الصبر"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 11 - المعاملات
+            {
+                id: 11,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم البيع في الإسلام؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي شروط صحة البيع؟",
+                        answers: ["تراضى الطرفين", "المعقود عليه", "الصيغة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم الربا؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي أنواع الربا؟",
+                        answers: ["ربا الفضل", "ربا النسيئة", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الغش في البيع؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم الاحتكار؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم القرض؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم التأمين التجاري؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 12 - الأسرة في الإسلام
+            {
+                id: 12,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم النكاح؟",
+                        answers: ["واجب", "سنة", "مباح", "حسب الحالة"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي شروط صحة النكاح؟",
+                        answers: ["الولي", "الشاهدان", "الصداق", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي موانع النكاح؟",
+                        answers: ["المحرمية", "العدة", "الإسلام", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم تعدد الزوجات؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هو الحد الأقصى للزوجات؟",
+                        answers: ["2", "3", "4", "5"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي حقوق الزوجة؟",
+                        answers: ["المهر", "النفقة", "المسكن", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي حقوق الزوج؟",
+                        answers: ["الطاعة", "الاستمتاع", "حقوق خاصة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم الطلاق؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 13 - التاريخ الإسلامي
+            {
+                id: 13,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "في أي عام كانت الهجرة؟",
+                        answers: ["610 م", "622 م", "630 م", "632 م"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول معركة في الإسلام؟",
+                        answers: ["بدر", "أحد", "الخندق", "الأبواء"],
+                        correct: 3
+                    },
+                    {
+                        question: "في أي عام كانت غزوة بدر؟",
+                        answers: ["2 هـ", "3 هـ", "1 هـ", "4 هـ"],
+                        correct: 0
+                    },
+                    {
+                        question: "في أي عام فتحت مكة؟",
+                        answers: ["6 هـ", "7 هـ", "8 هـ", "9 هـ"],
+                        correct: 2
+                    },
+                    {
+                        question: "من الذي فتح مصر؟",
+                        answers: ["خالد بن الوليد", "عمرو بن العاص", "سعد بن أبي وقاص", "القعقاع بن عمرو"],
+                        correct: 1
+                    },
+                    {
+                        question: "من الذي فتح الأندلس؟",
+                        answers: ["طارق بن زياد", "موسى بن نصير", "عقبة بن نافع", "يوسف بن تاشفين"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي الدولة الأموية؟",
+                        answers: ["أول دولة إسلامية", "ثاني دولة إسلامية", "ثالث دولة إسلامية", "رابع دولة إسلامية"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي الدولة العباسية؟",
+                        answers: ["أول دولة إسلامية", "ثاني دولة إسلامية", "ثالث دولة إسلامية", "رابع دولة إسلامية"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 14 - العلوم الإسلامية
+            {
+                id: 14,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما علم التفسير؟",
+                        answers: ["علم تفسير القرآن", "علم الحديث", "علم الفقه", "علم التوحيد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من أشهر مفسري القرآن؟",
+                        answers: ["ابن كثير", "الطبري", "القرطبي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما علم الحديث؟",
+                        answers: ["علم تفسير القرآن", "علم رواية الحديث", "علم الفقه", "علم التوحيد"],
+                        correct: 1
+                    },
+                    {
+                        question: "من أصحاب الكتب الستة في الحديث؟",
+                        answers: ["البخاري ومسلم", "أبو داود", "الترمذي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما علم الفقه؟",
+                        answers: ["علم الأحكام الشرعية", "علم التفسير", "علم الحديث", "علم التوحيد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من أئمة المذاهب الأربعة؟",
+                        answers: ["أبو حنيفة", "مالك", "الشافعي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما علم التوحيد؟",
+                        answers: ["علم العقيدة", "علم الفقه", "علم التفسير", "علم الحديث"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما علم الفرائض؟",
+                        answers: ["علم المواريث", "علم الفلك", "علم الحساب", "علم الجغرافيا"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 15 - الآداب الإسلامية
+            {
+                id: 15,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم السلام؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم رد السلام؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم العطاس؟",
+                        answers: ["يقول الحمد لله", "يرد عليه يرحمك الله", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم التثاؤب؟",
+                        answers: ["يكظم ما استطاع", "يضع يده على فمه", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم آداب الطعام؟",
+                        answers: ["التسمية", "الأكل باليمين", "حمد الله بعد الأكل", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم آداب الشرب؟",
+                        answers: ["التسمية", "الشرب جالساً", "التنفس خارج الإناء", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم إفشاء السلام؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم المصافحة؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 16 - الأذكار والأدعية
+            {
+                id: 16,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما أفضل الذكر؟",
+                        answers: ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما أجر لا إله إلا الله؟",
+                        answers: ["تمحو الذنوب", "تدخل الجنة", "تنجي من النار", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما دعاء الخروج من البيت؟",
+                        answers: ["بسم الله", "توكلت على الله", "لا حول ولا قوة إلا بالله", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما دعاء دخول المسجد؟",
+                        answers: ["أعوذ بالله العظيم", "بسم الله والصلاة والسلام على رسول الله", "اللهم افتح لي أبواب رحمتك", "جميع ما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما دعاء الخروج من المسجد؟",
+                        answers: ["بسم الله", "اللهم إني أسألك من فضلك", "كلاهما", "لا شيء مما سبق"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما دعاء الركوب؟",
+                        answers: ["سبحان الذي سخر لنا هذا", "الحمد لله", "الله أكبر", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما دعاء دخول الخلاء؟",
+                        answers: ["اللهم إني أعوذ بك من الخبث والخبائث", "بسم الله", "كلاهما", "لا شيء مما سبق"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما دعاء الخروج من الخلاء؟",
+                        answers: ["غفرانك", "الحمد لله", "سبحان الله", "لا إله إلا الله"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 17 - المرأة في الإسلام
+            {
+                id: 17,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "من أول من آمنت برسول الله؟",
+                        answers: ["عائشة", "خديجة", "فاطمة", "أم سلمة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من أول شهيدة في الإسلام؟",
+                        answers: ["سمية بنت خياط", "أم عمار", "زينب بنت علي", "فاطمة بنت محمد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من التي كانت تسمى أم المساكين؟",
+                        answers: ["زينب بنت جحش", "زينب بنت خزيمة", "جويرية", "أم حبيبة"],
+                        correct: 1
+                    },
+                    {
+                        question: "من التي توفيت بعد النبي ب50 عاماً؟",
+                        answers: ["عائشة", "أم سلمة", "ميمونة", "صفية"],
+                        correct: 0
+                    },
+                    {
+                        question: "من التي كانت تلقب بالصوامة القوامة؟",
+                        answers: ["حفصة بنت عمر", "عائشة بنت أبي بكر", "زينب بنت علي", "فاطمة بنت محمد"],
+                        correct: 0
+                    },
+                    {
+                        question: "من التي هاجرت إلى الحبشة؟",
+                        answers: ["أم سلمة", "رملة بنت أبي سفيان", "أم حبيبة", "سودة"],
+                        correct: 2
+                    },
+                    {
+                        question: "من التي كانت تسمى أم المؤمنين؟",
+                        answers: ["خديجة فقط", "عائشة فقط", "جميع زوجات النبي", "فاطمة فقط"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حق المرأة على زوجها؟",
+                        answers: ["المهر", "النفقة", "المسكن", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 18 - الأطفال في الإسلام
+            {
+                id: 18,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم تحنيك المولود؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الأذان في أذن المولود؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "متى يسمى المولود؟",
+                        answers: ["يوم الولادة", "اليوم السابع", "بعد أربعين يوماً", "أي وقت"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم العقيقة؟",
+                        answers: ["سنة", "واجبة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "متى تذبح العقيقة؟",
+                        answers: ["يوم الولادة", "اليوم السابع", "بعد أربعين يوماً", "أي وقت"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم ختان الذكر؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم تعليم الأطفال الصلاة؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي عمر يؤمر الطفل بالصلاة؟",
+                        answers: ["5 سنوات", "7 سنوات", "10 سنوات", "12 سنة"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 19 - الطب النبوي
+            {
+                id: 19,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم التداوي؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي فوائد العسل؟",
+                        answers: ["شفاء للناس", "فيه بركة", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الحجامة؟",
+                        answers: ["سنة", "واجبة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أفضل أوقات الحجامة؟",
+                        answers: ["17-19-21 من الشهر", "أي وقت", "في الصباح", "في المساء"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما فوائد الحبة السوداء؟",
+                        answers: ["شفاء من كل داء", "تقي من الأمراض", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم العلاج بالقرآن؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي السبع المثليات؟",
+                        answers: ["الحبة السوداء", "العسل", "زيت الزيتون", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم الرقية الشرعية؟",
+                        answers: ["جائزة", "حرام", "مكروهة", "مباحة"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 20 - الأعياد والمناسبات
+            {
+                id: 20,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "كم عدد أعياد المسلمين؟",
+                        answers: ["1", "2", "3", "4"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هما عيدا المسلمين؟",
+                        answers: ["الفطر والأضحى", "المولد النبوي", "رأس السنة", "جميع ما سبق"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم صلاة العيد؟",
+                        answers: ["سنة", "واجبة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم صيام يوم العيد؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي أيام التشريق؟",
+                        answers: ["11-12-13 ذي الحجة", "10-11-12 ذي الحجة", "9-10-11 ذي الحجة", "8-9-10 ذي الحجة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم صيام أيام التشريق؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم التكبير في العيدين؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم زيارة المقابر في العيد؟",
+                        answers: ["مكروهة", "مباحة", "جائزة", "لا شيء مما سبق"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 21 - الجنة والنار
+            {
+                id: 21,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "هل الجنة والنار مخلوقتان الآن؟",
+                        answers: ["نعم", "لا", "الجنة فقط", "النار فقط"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أعلى منزلة في الجنة؟",
+                        answers: ["الوسيلة", "الفردوس", "الدرجات", "الغرفات"],
+                        correct: 0
+                    },
+                    {
+                        question: "من هو صاحب الوسيلة؟",
+                        answers: ["محمد صلى الله عليه وسلم", "إبراهيم", "موسى", "عيسى"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي أنهار الجنة؟",
+                        answers: ["من لبن", "من عسل", "من خمر", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي دركات النار؟",
+                        answers: ["7", "8", "9", "10"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما أشد عذاب النار؟",
+                        answers: ["جهنم", "سقر", "الحطمة", "الهاوية"],
+                        correct: 2
+                    },
+                    {
+                        question: "هل يدخل أحد الجنة بعمله؟",
+                        answers: ["نعم", "لا", "برحمة الله", "كلاهما"],
+                        correct: 3
+                    },
+                    {
+                        question: "هل يخرج أحد من النار؟",
+                        answers: ["نعم", "لا", "بعضهم", "لا شيء مما سبق"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 22 - القيم الإسلامية
+            {
+                id: 22,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم الصدق؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الكذب؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الأمانة؟",
+                        answers: ["واجبة", "سنة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الخيانة؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الصبر؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الشكر؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم التواضع؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الكبر؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 23 - الأحكام اليومية
+            {
+                id: 23,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم النوم على الجانب الأيمن؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الدخول بالرجل اليمنى؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الخروج بالرجل اليسرى؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم البدء باليمين في اللبس؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم البدء باليسار في الخلع؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم السواك؟",
+                        answers: ["سنة", "واجب", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم إجابة الدعوة؟",
+                        answers: ["واجبة", "سنة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم عيادة المريض؟",
+                        answers: ["سنة", "واجبة", "مستحبة", "مباحة"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 24 - المعجزات
+            {
+                id: 24,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما أعظم معجزة للنبي؟",
+                        answers: ["انشقاق القمر", "الإسراء والمعراج", "القرآن الكريم", "تفجير الماء"],
+                        correct: 2
+                    },
+                    {
+                        question: "متى حدث انشقاق القمر؟",
+                        answers: ["في مكة", "في المدينة", "في الطائف", "في بدر"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مرة انشق القمر؟",
+                        answers: ["مرة واحدة", "مرتين", "ثلاث مرات", "أربع مرات"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما معجزة النبي في الماء؟",
+                        answers: ["تحويله خمراً", "تفجيره من بين أصابعه", "تحليته", "زيادته"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي غزوة تكلم الحجر والشجر؟",
+                        answers: ["بدر", "أحد", "الخندق", "خيبر"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما معجزة الإسراء والمعراج؟",
+                        answers: ["الرحلة ليلاً", "الصعود للسماء", "رؤية الأنبياء", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من الذي شفاه النبي من العمى؟",
+                        answers: ["عبد الله بن أم مكتوم", "أبو قتادة", "قتادة بن النعمان", "أبو هريرة"],
+                        correct: 2
+                    },
+                    {
+                        question: "كم مرة حدثت معجزة تكثير الماء؟",
+                        answers: ["مرة واحدة", "3 مرات", "5 مرات", "7 مرات"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 25 - الأماكن المقدسة
+            {
+                id: 25,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما أول بيت وضع للناس؟",
+                        answers: ["المسجد الأقصى", "الكعبة", "مسجد قباء", "مسجد الرسول"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي مدينة يقع المسجد الأقصى؟",
+                        answers: ["مكة", "المدينة", "القدس", "دمشق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما المسجد الذي أسري بالنبي إليه؟",
+                        answers: ["المسجد الحرام", "المسجد الأقصى", "مسجد قباء", "مسجد القبلتين"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما أول مسجد بني في الإسلام؟",
+                        answers: ["المسجد النبوي", "مسجد قباء", "المسجد الحرام", "مسجد القبلتين"],
+                        correct: 1
+                    },
+                    {
+                        question: "في أي مدينة يقع مسجد قباء؟",
+                        answers: ["مكة", "الطائف", "المدينة المنورة", "الرياض"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما المسجد الذي صلى إليه النبي أولاً؟",
+                        answers: ["المسجد الأقصى", "المسجد الحرام", "مسجد قباء", "مسجد القبلتين"],
+                        correct: 0
+                    },
+                    {
+                        question: "كم مرة يجب الحج إلى مكة؟",
+                        answers: ["مرة في العمر", "مرة كل سنة", "مرتين في العمر", "ثلاث مرات في العمر"],
+                        correct: 0
+                    },
+                    {
+                        question: "أين يقع غار حراء؟",
+                        answers: ["جبل عرفة", "جبل ثور", "جبل النور", "جبل أحد"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 26 - الحيوانات في الإسلام
+            {
+                id: 26,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم أكل لحم الخنزير؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم أكل لحم الميتة؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي شروط الذكاة؟",
+                        answers: ["التسمية", "قطع الحلقوم", "قطع الودجين", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم صيد البر؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم صيد البحر؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم أكل ما ذبح على النصب؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي الحيوانات المحرمة؟",
+                        answers: ["الخنزير", "الكلب", "الحمار الأهلي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم اقتناء الكلب؟",
+                        answers: ["جائز للحراسة", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 27 - الملابس والزينة
+            {
+                id: 27,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم لبس الحرير للرجال؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم لبس الذهب للرجال؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم لبس الحرير للنساء؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم لبس الذهب للنساء؟",
+                        answers: ["حلال", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم تغطية المرأة لوجهها؟",
+                        answers: ["واجب", "سنة", "مستحب", "خلاف بين العلماء"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي عورة الرجل؟",
+                        answers: ["من السرة إلى الركبة", "كل الجسم", "الوجه والكفان", "لا شيء مما سبق"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي عورة المرأة؟",
+                        answers: ["كل الجسم", "الوجه والكفان", "حسب المذهب", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم حلق اللحية؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 28 - الآداب الاجتماعية
+            {
+                id: 28,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم بر الوالدين؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم عقوق الوالدين؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم صلة الرحم؟",
+                        answers: ["واجبة", "سنة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم قطع الرحم؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم حسن الجوار؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم إيذاء الجار؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم زيارة المريض؟",
+                        answers: ["سنة", "واجبة", "مستحبة", "مباحة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم تشييع الجنازة؟",
+                        answers: ["سنة", "واجبة", "مستحبة", "مباحة"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 29 - الأخلاق المحمودة
+            {
+                id: 29,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم الحياء؟",
+                        answers: ["من الإيمان", "خير كله", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الكرم؟",
+                        answers: ["محمود", "مذموم", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الشجاعة؟",
+                        answers: ["محمودة", "مذمومة", "مباحة", "جائزة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الحلم؟",
+                        answers: ["محمود", "مذموم", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الوفاء؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الصداقة؟",
+                        answers: ["مباحة", "جائزة", "مستحبة", "حسب الصديق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم التعاون؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الإحسان؟",
+                        answers: ["واجب", "سنة", "مستحب", "مباح"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 30 - الأخلاق المذمومة
+            {
+                id: 30,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما حكم الحسد؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الغيبة؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم النميمة؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الكبر؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم البخل؟",
+                        answers: ["مذموم", "محمود", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الغضب؟",
+                        answers: ["مكروه", "حرام", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الحقد؟",
+                        answers: ["مذموم", "محمود", "مباح", "جائز"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الظلم؟",
+                        answers: ["حرام", "مكروه", "مباح", "جائز"],
+                        correct: 0
+                    }
+                ]
+            },
+            // المرحلة 31 - أحكام الطلاق
+            {
+                id: 31,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما هي أنواع الطلاق؟",
+                        answers: ["الطلاق السني", "الطلاق البدعي", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هو العدد الذي تبين به المرأة؟",
+                        answers: ["طلقة واحدة", "طلقتان", "ثلاث طلقات", "أربع طلقات"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما حكم الرجعة؟",
+                        answers: ["جائزة", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي عدة المطلقة؟",
+                        answers: ["ثلاث حيضات", "ثلاثة أشهر", "وضع الحمل", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم الخلع؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي العدة؟",
+                        answers: ["فترة انتظار", "للتحقق من براءة الرحم", "لكليهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما عدة الأرملة؟",
+                        answers: ["أربعة أشهر وعشرة أيام", "ثلاثة أشهر", "ثلاث حيضات", "وضع الحمل"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حكم الطلاق في الحيض؟",
+                        answers: ["جائز", "حرام", "مكروه", "مباح"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 32 - أحكام الميراث
+            {
+                id: 32,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما هو علم الفرائض؟",
+                        answers: ["علم المواريث", "علم الفلك", "علم الحساب", "علم الجغرافيا"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي أسباب الإرث؟",
+                        answers: ["النسب", "الزواج", "الولاء", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي موانع الإرث؟",
+                        answers: ["القتل", "الرق", "اختلاف الدين", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "من هم العصبة؟",
+                        answers: ["الذكور من الأقارب", "الإناث من الأقارب", "الأجانب", "لا شيء مما سبق"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي الفرائض المقدرة؟",
+                        answers: ["النصف", "الربع", "الثمن", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما نصيب البنت من الميراث؟",
+                        answers: ["النصف", "الربع", "الثمن", "حسب الحالة"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما نصيب الزوجة من الميراث؟",
+                        answers: ["الربع", "الثمن", "حسب الحالة", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي العول؟",
+                        answers: ["زيادة في السهام", "نقص في الأنصباء", "كلاهما", "لا شيء مما سبق"],
+                        correct: 1
+                    }
+                ]
+            },
+            // المرحلة 33 - أحكام الحدود
+            {
+                id: 33,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما هي حدود الله؟",
+                        answers: ["عقوبات مقدرة", "لحماية المجتمع", "لزجر المجرمين", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حد الزنا؟",
+                        answers: ["الجَلد", "الرجم", "حسب الحالة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حد القذف؟",
+                        answers: ["80 جلدة", "100 جلدة", "40 جلدة", "60 جلدة"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حد السرقة؟",
+                        answers: ["قطع اليد", "السجن", "الغرامة", "التعزير"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما حد شرب الخمر؟",
+                        answers: ["40 جلدة", "80 جلدة", "100 جلدة", "60 جلدة"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما حكم الردة؟",
+                        answers: ["القتل", "السجن", "الاستتابة", "جميع ما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي شروط إقامة الحد؟",
+                        answers: ["البلوغ", "العقل", "الاختيار", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم العفو عن الحدود؟",
+                        answers: ["جائز", "غير جائز", "في بعض الحالات", "لا شيء مما سبق"],
+                        correct: 2
+                    }
+                ]
+            },
+            // المرحلة 34 - أحكام الجنايات
+            {
+                id: 34,
+                questionsCount: 8,
+                questions: [
+                    {
+                        question: "ما هي أنواع القتل؟",
+                        answers: ["العمد", "شبه العمد", "الخطأ", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم القتل العمد؟",
+                        answers: ["القصاص", "الدية", "الكفارة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي الدية؟",
+                        answers: ["مال يدفع", "عن القتل الخطأ", "100 من الإبل", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما مقدار دية المسلم؟",
+                        answers: ["100 من الإبل", "1000 دينار", "12000 درهم", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم القصاص في النفس؟",
+                        answers: ["واجب", "مستحب", "مكروه", "مباح"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي شروط القصاص؟",
+                        answers: ["المماثلة", "القدرة", "العدالة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما حكم العفو في القصاص؟",
+                        answers: ["مستحب", "واجب", "مكروه", "حرام"],
+                        correct: 0
+                    },
+                    {
+                        question: "ما هي أركان الجناية؟",
+                        answers: ["الجاني", "المجني عليه", "الفعل", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            },
+            // المرحلة 35 - الثقافة الإسلامية العامة
+            {
+                id: 35,
+                questionsCount: 10,
+                questions: [
+                    {
+                        question: "ما هي السور المكية؟",
+                        answers: ["التي نزلت في مكة", "قبل الهجرة", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي السور المدنية؟",
+                        answers: ["التي نزلت في المدينة", "بعد الهجرة", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي أحكام التجويد؟",
+                        answers: ["الاستعاذة", "البسملة", "أحكام النون الساكنة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي القراءات الصحيحة؟",
+                        answers: ["7", "10", "14", "20"],
+                        correct: 1
+                    },
+                    {
+                        question: "ما هي المذاهب الفقهية؟",
+                        answers: ["4", "5", "6", "7"],
+                        correct: 0
+                    },
+                    {
+                        question: "من هم أئمة المذاهب؟",
+                        answers: ["أبو حنيفة", "مالك", "الشافعي", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي الفرق الإسلامية؟",
+                        answers: ["أهل السنة", "الشيعة", "الإباضية", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي أعياد المسلمين؟",
+                        answers: ["الفطر", "الأضحى", "كلاهما", "لا شيء مما سبق"],
+                        correct: 2
+                    },
+                    {
+                        question: "ما هي أركان الحج؟",
+                        answers: ["الإحرام", "الوقوف بعرفة", "طواف الإفاضة", "جميع ما سبق"],
+                        correct: 3
+                    },
+                    {
+                        question: "ما هي شروط الصلاة؟",
+                        answers: ["الطهارة", "ستر العورة", "استقبال القبلة", "جميع ما سبق"],
+                        correct: 3
+                    }
+                ]
+            }
+        ];
+
+        // متغيرات التطبيق
+        let currentStage = 0;
+        let currentQuestion = 0;
+        let lives = 3;
+        let timer;
+        let timeLeft = 15;
+        let completedStages = JSON.parse(localStorage.getItem('completedStages')) || [1];
+
+        // تهيئة الصفحة الرئيسية
+        function initMainPage() {
+            const stagesContainer = document.getElementById('stages-container');
+            stagesContainer.innerHTML = '';
+            
+            for (let i = 1; i <= stagesData.length; i++) {
+                const stageBtn = document.createElement('div');
+                stageBtn.className = 'stage-btn';
+                
+                if (completedStages.includes(i)) {
+                    stageBtn.classList.add('completed');
+                } else if (i > 1 && !completedStages.includes(i-1)) {
+                    stageBtn.classList.add('locked');
+                }
+                
+                stageBtn.textContent = i;
+                stageBtn.addEventListener('click', () => {
+                    if (!stageBtn.classList.contains('locked')) {
+                        startStage(i);
+                    }
+                });
+                
+                stagesContainer.appendChild(stageBtn);
+            }
+        }
+
+        // بدء مرحلة
+        function startStage(stageNumber) {
+            currentStage = stageNumber - 1;
+            currentQuestion = 0;
+            lives = 3;
+            timeLeft = 15;
+            
+            document.getElementById('main-page').style.display = 'none';
+            document.getElementById('quiz-page').style.display = 'block';
+            
+            updateLives();
+            loadQuestion();
+            startTimer();
+        }
+
+        // تحميل السؤال الحالي
+        function loadQuestion() {
+            const stage = stagesData[currentStage];
+            if (!stage || currentQuestion >= stage.questions.length) {
+                showResult(true);
+                return;
+            }
+            
+            const question = stage.questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const answerBtn = document.createElement('button');
+                answerBtn.className = 'answer-btn';
+                answerBtn.textContent = answer;
+                answerBtn.addEventListener('click', () => checkAnswer(index));
+                answersContainer.appendChild(answerBtn);
+            });
+            
+            timeLeft = 15;
+            document.getElementById('timer').textContent = timeLeft;
+        }
+
+        // التحقق من الإجابة
+        function checkAnswer(selectedIndex) {
+            clearInterval(timer);
+            
+            const stage = stagesData[currentStage];
+            const question = stage.questions[currentQuestion];
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            
+            answerButtons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+            });
+            
+            if (selectedIndex === question.correct) {
+                answerButtons[selectedIndex].classList.add('correct');
+            } else {
+                answerButtons[selectedIndex].classList.add('wrong');
+                answerButtons[question.correct].classList.add('correct');
+                lives--;
+                updateLives();
+            }
+            
+            setTimeout(() => {
+                if (lives <= 0) {
+                    showResult(false);
+                } else {
+                    currentQuestion++;
+                    if (currentQuestion >= stage.questions.length) {
+                        showResult(true);
+                    } else {
+                        loadQuestion();
+                        startTimer();
+                    }
+                }
+            }, 1500);
+        }
+
+        // تحديث القلوب
+        function updateLives() {
+            const hearts = document.querySelectorAll('.heart');
+            hearts.forEach((heart, index) => {
+                if (index < lives) {
+                    heart.classList.remove('lost');
+                } else {
+                    heart.classList.add('lost');
+                }
+            });
+        }
+
+        // بدء المؤقت
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 15;
+            document.getElementById('timer').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    const stage = stagesData[currentStage];
+                    const question = stage.questions[currentQuestion];
+                    const answerButtons = document.querySelectorAll('.answer-btn');
+                    
+                    answerButtons[question.correct].classList.add('correct');
+                    lives--;
+                    updateLives();
+                    
+                    setTimeout(() => {
+                        if (lives <= 0) {
+                            showResult(false);
+                        } else {
+                            currentQuestion++;
+                            if (currentQuestion >= stage.questions.length) {
+                                showResult(true);
+                            } else {
+                                loadQuestion();
+                                startTimer();
+                            }
+                        }
+                    }, 1500);
+                }
+            }, 1000);
+        }
+
+        // عرض نتيجة المرحلة
+        function showResult(success) {
+            const modal = document.getElementById('result-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalBtn = document.getElementById('modal-btn');
+            
+            if (success) {
+                modalTitle.textContent = 'مبروك!';
+                modalMessage.textContent = `لقد أكملت المرحلة ${currentStage + 1} بنجاح`;
+                
+                if (!completedStages.includes(currentStage + 1)) {
+                    completedStages.push(currentStage + 1);
+                    localStorage.setItem('completedStages', JSON.stringify(completedStages));
+                }
+            } else {
+                modalTitle.textContent = 'انتهت اللعبة';
+                modalMessage.textContent = 'لقد خسرت جميع القلوب، حاول مرة أخرى';
+            }
+            
+            modal.style.display = 'flex';
+            
+            modalBtn.onclick = () => {
+                modal.style.display = 'none';
+                document.getElementById('quiz-page').style.display = 'none';
+                document.getElementById('main-page').style.display = 'block';
+                initMainPage();
+            };
+        }
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', () => {
+            initMainPage();
+            
+            document.getElementById('exit-btn').addEventListener('click', () => {
+                clearInterval(timer);
+                document.getElementById('quiz-page').style.display = 'none';
+                document.getElementById('main-page').style.display = 'block';
+            });
+        });
+    </script>
+</body>
+</html>
